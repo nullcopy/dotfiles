@@ -96,6 +96,12 @@ the file does not exist. The file holds whatever else differs on this
 machine alone. To stop signing here, delete the file. The choice is
 recorded on the machine and never in this repo.
 
+## Venice E2EE
+
+Obelisk adds a localhost E2EE proxy provider to OpenCode. The service is
+managed by `nullcopy/infra`; see [doc/venice-e2ee.md](doc/venice-e2ee.md)
+for model selection, setup prerequisites, and privacy limitations.
+
 ## Mail
 
 aerc is declared in `modules/mail.nix` (desktop type only): the flake

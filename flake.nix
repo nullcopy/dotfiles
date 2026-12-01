@@ -102,6 +102,11 @@
         "nullcopy@obelisk" = ./hosts/obelisk.nix;
       };
 
+      checks.${system}.opencode-venice-e2ee = import ./tests/opencode-venice-e2ee.nix {
+        inherit pkgs;
+        inherit (self) homeConfigurations;
+      };
+
       # One shell per language; enter with `nix develop <flake>#<name>`.
       # `default` is the nix shell, for working on this repository: the
       # `use flake` that modules/direnv.nix writes into its .envrc loads
