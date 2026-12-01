@@ -10,14 +10,18 @@ attestation limitations are in `hosts/obelisk/README.md` there.
 After applying the system and home configurations:
 
 ```sh
-systemctl status venice-e2ee-proxy
+systemctl status e2ee-inference-relay
 curl --fail http://127.0.0.1:8080/v1/models
 ```
 
 In OpenCode, open `/models` and select one of:
 
+- `venice-e2ee/e2ee-deepseek-v4-1-flash-1017`
+- `venice-e2ee/e2ee-deepseek-v4-1-flash-1017-abliterated`
 - `venice-e2ee/e2ee-glm-5-3-flash`
 - `venice-e2ee/e2ee-glm-5-3-p`
+- `venice-e2ee/e2ee-kimi-k3-1-pro-p`
+- `venice-e2ee/e2ee-qwen3-8-27b`
 
 Or choose a model for a single build run:
 
@@ -59,8 +63,9 @@ and tools/MCP services may send data elsewhere independently.
 Intel DCAP verification, independent NVIDIA NRAS verification and NVIDIA
 token-signature checks are enabled by the system service. Missing GPU
 evidence fails the session. Prefer GLM 5.3 Flash; GLM 5.3 evidence can vary
-by backing instance. Do not disable verification or switch to a `tee-*`
-alias to work around a refusal.
+by backing instance. A catalog listing does not establish that a model
+satisfies these checks. Do not disable verification or switch to a
+`tee-*` alias to work around a refusal.
 
 These checks do not fix the protocol's reply-key binding weakness or
 prove every gateway-to-inference trust assumption. Do not equate this

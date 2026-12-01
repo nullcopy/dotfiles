@@ -26,7 +26,7 @@
     };
     models =
       let
-        glm = name: input: output: {
+        mkModel = name: context: maxOutput: input: output: {
           inherit name;
           capabilities = {
             tools = true;
@@ -36,15 +36,21 @@
             reasoning.supported = true;
           };
           limit = {
-            context = 1000000;
-            output = 32768;
+            inherit context;
+            output = maxOutput;
           };
           cost = { inherit input output; };
         };
       in
       {
-        "e2ee-glm-5-3-flash" = glm "GLM 5.3 Flash (E2EE)" 0.16 0.54;
-        "e2ee-glm-5-3-p" = glm "GLM 5.3 (E2EE)" 1.75 5.5;
+        "e2ee-deepseek-v4-1-flash-1017" = mkModel "DeepSeek V4.1 Flash 1017 (E2EE)" 1000000 8192 0.3 1.2;
+        "e2ee-deepseek-v4-1-flash-1017-abliterated" =
+          mkModel "DeepSeek V4.1 Flash 1017 Abliterated (E2EE)" 1000000 131072 0.375
+            1.5;
+        "e2ee-glm-5-3-flash" = mkModel "GLM 5.3 Flash (E2EE)" 1000000 32768 0.16 0.54;
+        "e2ee-glm-5-3-p" = mkModel "GLM 5.3 (E2EE)" 1000000 32768 1.75 5.5;
+        "e2ee-kimi-k3-1-pro-p" = mkModel "Kimi K3.1 Pro (E2EE)" 1000000 131072 2.5 12.5;
+        "e2ee-qwen3-8-27b" = mkModel "Qwen 3.8 27B (E2EE)" 262144 8192 0.47 3.53;
       };
   };
 }
