@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 # opencode (https://opencode.ai): server configuration in
 # ~/.config/opencode/opencode.json, terminal settings in cli.json
@@ -68,13 +73,21 @@ let
   };
 in
 {
-  home.packages = [ pkgs.opencode ];
+  options.my.opencode.extraConfig = lib.mkOption {
+    type = lib.types.attrsOf (pkgs.formats.json { }).type;
+    default = { };
+    description = "Host-specific OpenCode settings merged over the shared configuration.";
+  };
 
-  xdg.configFile."opencode/opencode.json".source =
-    (pkgs.formats.json { }).generate "opencode.json"
-      opencodeConfig;
+  config = {
+    home.packages = [ pkgs.opencode ];
 
-  xdg.configFile."opencode/cli.json".source =
-    (pkgs.formats.json { }).generate "cli.json"
-      opencodeCliConfig;
+    xdg.configFile."opencode/opencode.json".source = (pkgs.formats.json { }).generate "opencode.json" (
+      lib.recursiveUpdate opencodeConfig config.my.opencode.extraConfig
+    );
+
+    xdg.configFile."opencode/cli.json".source =
+      (pkgs.formats.json { }).generate "cli.json"
+        opencodeCliConfig;
+  };
 }
