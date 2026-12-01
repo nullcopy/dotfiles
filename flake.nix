@@ -19,6 +19,12 @@
       url = "github:nullcopy/gwt";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Keep the client release coordinated with the server on Obelisk.
+    infra = {
+      url = "git+ssh://git@github.com/nullcopy/infra?rev=431c9789c7cf88e9efc9f75d8704fbc1ab1da06a&allRefs=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -101,6 +107,31 @@
         "nullcopy@kestrel" = ./hosts/kestrel.nix;
         "nullcopy@obelisk" = ./hosts/obelisk.nix;
       };
+
+      checks.${system}.orca-client =
+        let
+          orca = inputs.infra.packages.${system}.orca-ide;
+          clients =
+            name:
+            lib.filter (
+              package: (package.pname or "") == "orca-ide"
+            ) self.homeConfigurations.${name}.config.home.packages;
+        in
+        assert lib.all (
+          name: lib.length (clients name) == 1 && (lib.head (clients name)).drvPath == orca.drvPath
+        ) (lib.attrNames self.homeConfigurations);
+        assert lib.all (
+          home:
+          !home.config.xdg.mimeApps.enable
+          || home.config.xdg.mimeApps.defaultApplications."x-scheme-handler/orca" == [ "orca-ide.desktop" ]
+        ) (lib.attrValues self.homeConfigurations);
+        pkgs.runCommand "orca-client-check" { } ''
+          test -x ${orca}/bin/orca-ide
+          test -x ${orca}/bin/orca-ide-cli
+          grep -F 'Exec=orca-ide --password-store=gnome-libsecret' \
+            ${orca}/share/applications/orca-ide.desktop
+          touch $out
+        '';
 
       # One shell per language; enter with `nix develop <flake>#<name>`.
       # `default` is the nix shell, for working on this repository: the

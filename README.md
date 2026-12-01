@@ -96,6 +96,14 @@ the file does not exist. The file holds whatever else differs on this
 machine alone. To stop signing here, delete the file. The choice is
 recorded on the machine and never in this repo.
 
+## Orca
+
+Every host installs Orca and its bundled CLI through Home Manager. Its
+package and release definition are shared with the server through a
+pinned `nullcopy/infra` input. Installation, private pairing with
+Obelisk, keyring use, and coordinated updates are covered in
+[doc/orca.md](doc/orca.md). Desktop homes also register the Orca URL handler.
+
 ## Mail
 
 aerc is declared in `modules/mail.nix` (desktop type only): the flake

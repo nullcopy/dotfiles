@@ -21,6 +21,7 @@
     ./git.nix
     ./neovim
     ./opencode.nix
+    ./orca.nix
     ./updates.nix
     ./zellij.nix
   ];
