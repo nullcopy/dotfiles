@@ -16,7 +16,7 @@ config/                # shared declarative config (noctalia)
 hosts/                 # host-specific configs, one module per machine
 profiles/              # the two types
   headless.nix         # CLI only: modules/
-  desktop.nix          # headless plus modules/desktop.nix, niri.nix and mail.nix
+  desktop.nix          # headless plus GUI apps, dictation, Joplin, niri and mail
 modules/               # one module per concern
   default.nix          # imports the always-on modules; my.* options, identity, base packages, nix.gc
   zsh.nix              # zsh and starship
@@ -30,6 +30,7 @@ modules/               # one module per concern
   desktop.nix          # GUI apps, noctalia, alacritty — desktop only
   niri.nix             # niri keybindings wired to Noctalia IPC — desktop only
   mail.nix             # aerc client; the account file stays machine-local — desktop only
+  joplin.nix           # Joplin Desktop with Nextcloud sync; credentials stay local — desktop only
   updates.nix          # daily timer that fetches input updates ahead of a switch
 devShells/             # fallback per-language shells (see "devShells")
 doc/                   # longer notes (checkout.md, devshells.md, updates.md)
@@ -156,6 +157,43 @@ the password in clear text: strip the password out of the two URLs,
 add the two `cred-cmd` lines from the template, and delete it — the
 keyring holds it from now on. The wizard's other guesses are fine
 except `copy-to`: the server's sent folder is `Sent Mail`, not `Sent`.
+
+## Joplin
+
+The desktop profile installs Joplin Desktop and configures Nextcloud
+synchronisation to
+`https://cloud.arx9.net/remote.php/dav/files/john/.joplin`. The server is declared
+in [infra's Nextcloud module](https://github.com/nullcopy/infra/blob/main/hosts/citadel/nextcloud.nix).
+The WebDAV URL points to the existing `.joplin` sync directory in the
+Nextcloud account `john`, not the account's Files root.
+
+Before the first sync on each machine:
+
+1. Sign in to [Nextcloud](https://cloud.arx9.net) as `john` and verify
+   that the existing `.joplin` directory contains the sync data. Enable
+   hidden files in the Files view if needed; do not create an empty
+   replacement directory.
+2. Under **Personal settings → Security**, create an app password for
+   this Joplin installation.
+3. In Joplin's **Tools → Options → Synchronisation**, enter your
+   Nextcloud username `john` and that app password. The target and URL are
+   already configured. Select **Check synchronisation configuration**,
+   then synchronise.
+
+Repeat the app-password and credential setup on each machine. Do not put
+credentials in Nix: Home Manager merges the public settings into the
+writable `~/.config/joplin-desktop/settings.json`, preserving other local
+settings. Passwords are managed by Joplin, not this repo or the Nix store.
+Use the same Nextcloud account and WebDAV URL on mobile. Do not edit
+the `.joplin` sync files or sync them independently with a
+Nextcloud desktop file-sync client.
+
+Quit Joplin before a Home Manager switch so it cannot overwrite the
+merged settings. An existing Joplin installation using another sync
+target needs a backup and a deliberate
+[sync-target migration](https://joplinapp.org/help/faq/#all-my-notes-got-deleted-after-changing-the-webdav-url);
+the desktop profile enforces this Nextcloud target and URL on every switch.
+Do not point an existing collection at an empty replacement folder.
 
 ## Noctalia config and state
 
