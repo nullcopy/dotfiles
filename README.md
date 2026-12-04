@@ -24,6 +24,7 @@ modules/               # one module per concern
   devshell.nix         # the `devshell` zsh function (see "devShells")
   direnv.nix           # direnv + nix-direnv for project flakes (see "devShells")
   git.nix              # git, gpg, gwt
+  matrix.nix           # iamb terminal client; accounts and encryption keys stay local
   neovim/              # nixvim config (AstroNvim-flavoured UX; see modules/neovim/README.md)
   opencode.nix         # opencode: hosted default model plus local ollama
   zellij.nix           # zellij (tmux stays installed beside it)
@@ -96,6 +97,33 @@ git config --file ~/.config/git/local tag.gpgsign true
 the file does not exist. The file holds whatever else differs on this
 machine alone. To stop signing here, delete the file. The choice is
 recorded on the machine and never in this repo.
+
+## Matrix
+
+iamb is installed by `modules/matrix.nix` on both headless and desktop
+machines. It uses Vim keybindings and supports encrypted chats, threads
+and spaces.
+
+Create `~/.config/iamb/config.toml` once per machine (or
+`$XDG_CONFIG_HOME/iamb/config.toml` if set):
+
+```toml
+[profiles.personal]
+user_id = "@you:example.com"
+# Set this only if homeserver discovery is not configured:
+# url = "https://matrix.example.com"
+```
+
+Run `iamb -P personal` and follow the login prompts. Use `:verify` to
+manage verification requests from another trusted client. `:chats`
+lists chats, `:join #room:example.com` joins a room, and `:qa` quits.
+See `man iamb` and `man 5 iamb` for commands and configuration.
+
+Home Manager does not manage the account file. Passwords, session tokens
+and encryption keys must stay out of this repo and the Nix store.
+iamb stores persistent data under `~/.local/share/iamb` by default
+(`$XDG_DATA_HOME/iamb` if set). Keep a secure backup of encryption keys
+before removing that data; `:keys export` exports an encrypted key file.
 
 ## Mail
 

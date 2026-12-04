@@ -19,6 +19,7 @@
     ./devshell.nix
     ./direnv.nix
     ./git.nix
+    ./matrix.nix
     ./neovim
     ./opencode.nix
     ./updates.nix
