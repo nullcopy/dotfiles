@@ -137,6 +137,17 @@ that leaves room for the prompt:
 }
 ```
 
+#### Qwen4 examples
+
+Run `ollama pull qwen4:35b-a3b-q4_K_M` once, then run the lines for the
+context sizes you want:
+
+```sh
+printf 'FROM qwen4:35b-a3b-q4_K_M\nPARAMETER num_ctx 65536\n' | ollama create qwen4:64k -f /dev/stdin
+printf 'FROM qwen4:35b-a3b-q4_K_M\nPARAMETER num_ctx 262144\n' | ollama create qwen4:256k -f /dev/stdin
+printf 'FROM qwen4:35b-a3b-q4_K_M\nPARAMETER num_ctx 1048576\n' | ollama create qwen4:1m -f /dev/stdin
+```
+
 ### Unload or remove a model
 
 Use `ollama ps` to find the loaded tag. `ollama stop "$profile"` frees
