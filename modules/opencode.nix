@@ -4,30 +4,11 @@
 # ~/.config/opencode/opencode.json, terminal settings in cli.json
 # beside it. The default model comes from opencode's built-in catalog
 # (models.dev); its API key stays out of the repo, added per machine
-# with `/connect`. Local ollama models are wired in too: run
-# `ollama pull <model>` for each entry under provider.ollama.models.
+# with `/connect`. OpenCode also discovers pulled models from local Ollama.
 
 let
   opencodeConfig = {
     "$schema" = "https://opencode.ai/config.json";
-
-    # ollama's OpenAI-compatible endpoint.
-    provider.ollama = {
-      npm = "@ai-sdk/openai-compatible";
-      name = "Ollama (local)";
-      options.baseURL = "http://127.0.0.1:11434/v1";
-      # Add/remove entries as you pull models. The keys must match the
-      # exact ollama tag.
-      models = {
-        "llama3.2:3b".name = "Llama 3.2 3B";
-        "qwen2.5-coder:32b".name = "Qwen2.5 Coder 32B";
-        "gpt-oss:20b".name = "GPT-OSS 20B";
-        "gpt-oss:120b".name = "GPT-OSS 120B";
-        "granite4.1:30b".name = "Granite 4.1 30B";
-        "qwen3-coder:30b".name = "Qwen3 Coder 30B";
-        "qwen3.6:35b".name = "Qwen 3.6 35B";
-      };
-    };
 
     # Remote MCP servers. Remote servers use OAuth by default: run
     # `/mcps` in opencode and sign in once per server.
