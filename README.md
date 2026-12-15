@@ -82,6 +82,84 @@ anything.
 A machine that has the signing key turns signing on once; see "Commit
 signing" below.
 
+## Local models in OpenCode
+
+### Try a model
+
+With local Ollama running, pick a locally runnable chat model from
+https://ollama.com/search and pull its exact tag. On Kestrel, connect
+Obscura first. Replace the example tag with the one you want:
+
+```sh
+base='gemma4:e2b'
+ollama pull "$base"
+ollama list
+```
+
+Open `/models` in OpenCode and select `ollama/<tag>`. OpenCode discovers
+installed chat models at `127.0.0.1:11434` without `/connect`, an API
+key, or a Home Manager change. For coding agents, pick a model with tool
+support.
+
+### Set a custom context
+
+Create a local tag with the desired context. Choose a size that the
+model supports and fits in available memory. The local tag reuses the
+base model's weights.
+
+```sh
+profile='gemma4:e2b-32k'
+context=32768
+printf 'FROM %s\nPARAMETER num_ctx %s\n' "$base" "$context" |
+  ollama create "$profile" -f /dev/stdin
+```
+
+After the first request, check `ollama ps` for the loaded context.
+OpenCode 2.5.0 uses the model's native context limit for budgeting even
+when Ollama serves a smaller window. If these differ, configure the
+exact tag in the project's `opencode.json` so OpenCode compacts the
+session before the prompt outgrows the runner. Choose an output budget
+that leaves room for the prompt:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "ollama": {
+      "models": {
+        "gemma4:e2b-32k": {
+          "limit": { "context": 32768, "output": 8192 },
+          "compatibility": { "maxTokensField": "max_tokens" }
+        }
+      }
+    }
+  }
+}
+```
+
+### Unload or remove a model
+
+Use `ollama ps` to find the loaded tag. `ollama stop "$profile"` frees
+its runner once idle and keeps the tag installed for later.
+
+Use `ollama list` to find installed tags. Run `ollama rm "$profile"` for
+each alias you want to delete and `ollama rm "$base"` if you also want
+to remove the original tag. Shared weight files stay on disk as long
+as any installed tag references them. Remove matching OpenCode model
+overrides and switch any sessions or defaults that point to a removed
+tag.
+
+### Run multiple models
+
+Kestrel runs one request at a time **per loaded model**. Two requests
+for the same model wait their turn. Different models can run at the
+same time if their weights and caches fit in RAM; Ollama's CPU default
+allows up to three loaded models. If a new model needs room, Ollama
+queues the request and unloads another runner once it is idle, even
+before Kestrel's one-hour keep-alive expires. Tags that share GGUF
+weights but request different contexts can cause the same runner to
+reload when you switch between them. `ollama ps` shows what's loaded.
+
 ## Commit signing
 
 Signing is off until a machine turns it on: most machines have no key,
