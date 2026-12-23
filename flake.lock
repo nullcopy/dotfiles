@@ -28,11 +28,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794410566,
-        "narHash": "sha256-Z10qvvKLpDDVCDW5dtrYlBBKvLJCeKv0MLtwe5nW3XY=",
+        "lastModified": 1798016436,
+        "narHash": "sha256-kMtFvBG3c5uL3j77Y5Wi+d+6cc6m1WVCY115K8OaMzc=",
         "owner": "nullcopy",
         "repo": "gwt",
-        "rev": "a8c966c0d802b89926ff3d860abb87a9bc301fc7",
+        "rev": "0bf68b51ce4a01d8975d9e3d6032f453c81a2b51",
         "type": "github"
       },
       "original": {
