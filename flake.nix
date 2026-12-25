@@ -96,6 +96,7 @@
       # with no attribute. On a host with no entry it fails; nothing is
       # applied by guess.
       homeConfigurations = lib.mapAttrs mkHome {
+        "nullcopy@athena" = ./hosts/athena.nix;
         "nullcopy@aurora" = ./hosts/aurora.nix;
         "nullcopy@citadel" = ./hosts/citadel.nix;
         "nullcopy@kestrel" = ./hosts/kestrel.nix;
